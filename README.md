@@ -1,57 +1,102 @@
 # Sikad
 
-A phone-first pilot for trisikad pickups in one Philippine subdivision. The Next.js static export and the Hono API share one local origin. Better Auth uses Drizzle and local D1. A single Durable Object serializes village dispatch, schedules offer and presence deadlines, and sends WebSocket refresh signals. Each client fetches only the data its account can see.
+Sikad is a mobile-first web app for booking trisikad rides in Philippine subdivisions. Homeowners tap **Pasundo** to request a pickup at their saved address. The next driver in the **Pila** gets the request, and the homeowner sees who’s coming and when they arrive.
 
-## First run
+| Request a pickup | Accept a ride | Meet the driver |
+| --- | --- | --- |
+| ![Homeowner choosing Main Gate with two drivers available](docs/screenshots/pickup.png) | ![Driver reviewing the pickup address and destination before accepting](docs/screenshots/offer.png) | ![Homeowner notified that Jun has arrived in trisikad 014](docs/screenshots/arrival.png) |
 
-Use Node 22 and pnpm 10. On Windows, use pnpm.cmd if a PowerShell wrapper overrides pnpm.
+## Why Sikad?
 
-```powershell
-pnpm.cmd install --frozen-lockfile
-pnpm.cmd setup
-pnpm.cmd build
-pnpm.cmd dev
+In a large subdivision, the main gate can be a long walk from home. That’s often where you catch a jeepney, buy groceries, or get to the main road. Without a landline to call the guardhouse, you might end up waiting outside for a passing trisikad.
+
+Sikad lets you call for a ride from home while keeping the drivers’ usual *pila*, or turn order.
+
+## How a ride works
+
+1. **The driver joins the queue.** Tap **Sumali sa pila** to go online. Mark a walk-in passenger to pause new offers during a street pickup.
+2. **The homeowner requests a ride.** Check **Sakayan** for the saved block, lot, phase and landmark. **Babaan** defaults to Main Gate. Tap **Pasundo** or choose **Iba pa** for another destination.
+3. **The next driver gets 30 seconds.** Tap **Tanggapin** to accept or **Pass muna** to pass. If the offer expires, Sikad takes the driver offline and tries the next available driver. If everyone is busy, the homeowner sees their place in the waiting queue.
+4. **Both sides follow the pickup.** The homeowner sees the driver’s name and vehicle number. The driver marks arrival, starts the trip and completes it. Both can find it under **Mga biyahe**.
+5. **The driver returns to the back of the queue.** A driver who missed an offer can rejoin when ready.
+
+Administrators approve new accounts, suspend or restore access, and cancel stuck requests. The pilot serves one subdivision. Fares and payments stay between the passenger and driver. The pixel art reflects ride status without tracking the driver’s location.
+
+## Run locally
+
+Use Node.js 22.22 and pnpm 10. The pilot runs with local Cloudflare bindings and requires no Cloudflare account.
+
+```sh
+git clone https://github.com/lysanderuy/sikad.git
+cd sikad
+pnpm install --frozen-lockfile
+pnpm run setup
+pnpm run build
+pnpm run dev
 ```
 
-Keep the password printed by the first seed. Repeating the seed preserves existing accounts and passwords. Local signing keys are generated once. Wrangler persists data under `.wrangler`. Use synthetic data and keep the development server on loopback.
+Open [Sikad on localhost](http://127.0.0.1:8788). On Windows, use `pnpm.cmd` if PowerShell overrides `pnpm`.
 
-Open [the computer preview](http://127.0.0.1:8788). To test on a phone, keep that process running. In a second terminal, pass the computer's private Wi-Fi IPv4 address to the relay. For example, run `pnpm.cmd wifi 192.168.1.50`. Open the printed HTTP URL on the same trusted Wi-Fi. The relay restricts routes to Sikad and leaves the development tools on loopback. The computer must remain awake. If the router changes the address, restart the relay with the new one.
+Setup generates local signing keys, applies D1 migrations and creates six demo accounts. **Save the password printed on the first run.** Running setup again preserves existing passwords. Wrangler keeps local data under `.wrangler`. Rebuild and restart the Worker after changing the UI.
 
-This Wi-Fi preview uses unencrypted HTTP. Use only the pilot credentials and synthetic addresses. A firewall or Wi-Fi client isolation may prevent another device from reaching the computer. The local pilot needs no Cloudflare account or remote bindings. Rebuild and restart the Worker after UI changes.
+### Try both sides of a ride
 
-## Try a ride
+Open two separate browser profiles or use one regular window and one private window. Regular tabs share a login.
 
-Use separate devices, browser profiles or a private window for independent sessions. Two standard tabs share a login.
-
-| Account | Role |
+| Role | Demo accounts |
 | --- | --- |
-| ana@sikad.test, leo@sikad.test | Homeowners |
-| jun@sikad.test, ben@sikad.test, mia@sikad.test | Drivers |
-| admin@sikad.test | Administrator |
+| Homeowner | `ana@sikad.test`, `leo@sikad.test` |
+| Driver | `jun@sikad.test`, `ben@sikad.test`, `mia@sikad.test` |
+| Administrator | `admin@sikad.test` |
 
-1. Sign in as Jun and tap **Sumali sa pila**. Join as Ben too to try reassignment.
-2. Sign in as Ana. Check **Sakayan** for the pickup address. **Babaan** defaults to Main Gate. Use **Iba pa** for another destination, or tap **Pasundo** immediately.
-3. Jun can accept with **Tanggapin**, pass with **Pass muna**, or let 30 seconds expire. A missed offer takes the driver offline. Rejoin to receive requests again. A deliberate pass skips that request for the current shift.
-4. Tap **Nandito na ako**, **Simulan ang biyahe**, then **Tapusin ang biyahe**. Check **Mga biyahe** for history. Drivers return to the back of the **Pila** after completion.
-5. The avatar opens the account menu. New accounts require administrator approval. Admins can cancel stuck requests and suspend accounts. Finish or recover an in-progress trip before suspension.
+Sign in as Jun and join the queue. In the other window, sign in as Ana and tap **Pasundo**. Accept as Jun, then tap **Nandito na ako**, **Simulan ang biyahe** and **Tapusin ang biyahe**. To test reassignment, have Ben join after Jun and let Jun’s next offer expire.
 
-Keep the driver screen open during LAN tests. Foreground sound requires a tap or keypress. Online drivers send a heartbeat every 20 seconds and become unavailable after 90 seconds without contact. Accepted rides survive disconnects. Reopen the app to resume. Without any available drivers, the homeowner can wait in the queue or cancel.
+### Test on a phone
 
-## Notifications and device checks
+Keep the Worker running. In a second terminal, start the Wi-Fi relay with your computer’s private IPv4 address. Replace the example address with your own.
 
-The local HTTP phone preview uses live updates and in-app alerts. Service workers, installation and push require a secure context on the phone. The loopback preview can register a service worker in supported browsers. Web Push requires opt-in and the browser's push service. The automated test checks encrypted payload creation with a simulated endpoint. Delivery to a physical handset, lock-screen behavior and battery-saving modes still need testing on a trusted HTTPS origin before field use.
-
-## Verification
-
-```powershell
-pnpm.cmd typecheck
-pnpm.cmd lint
-pnpm.cmd test
-pnpm.cmd build
+```sh
+pnpm run wifi 192.168.1.50
 ```
 
-With both servers running, Chrome installed, and demo accounts idle, supply the seed password in the current terminal as `SIKAD_DEMO_PASSWORD`. Run `pnpm.cmd test:e2e http://192.168.1.50:8787` using your relay address. This exercises multiple sessions, writes demo ride history and captures screenshots in `.local`. The timeout check takes at least 30 seconds.
+Open the printed URL on a phone connected to the same trusted Wi-Fi. The relay exposes only Sikad’s routes. Keep the computer awake and use synthetic data because the Wi-Fi preview uses unencrypted HTTP.
 
-For a repeatable pilot simulation, run `node --experimental-strip-types tests/simulation.mjs` with Node 22.22 or later, Chrome, local keys and a current build. It creates a separate local D1 database and Worker on a temporary loopback port. Each run seeds 14 days of synthetic data for 15 homeowners, five drivers and one administrator, runs the browser checks and exercises concurrent requests through authenticated API sessions. Screenshots and logs stay in the run directory under `.local`. The live preview and its database are independent.
+Live updates and in-app alerts work over Wi-Fi. Keep the driver screen open and tap once to enable sound. On a phone, installation and background notifications require HTTPS and a compatible browser. Notifications also require permission. Physical-device delivery, lock-screen behavior and battery-saving modes still need field testing.
 
-This pilot stores a bounded recent command receipt list and the village state in one D1 row. Move completed trips to indexed history storage before extended production use. Payments, GPS tracking, and public deployment are outside this pilot.
+## Tech stack
+
+| Layer | Tools |
+| --- | --- |
+| Interface | Next.js 16, React 19, TypeScript, Tailwind CSS, CSS Modules |
+| Client data | TanStack Query, Hono client, WebSockets |
+| API and validation | Cloudflare Workers, Hono, Zod |
+| Accounts and storage | Better Auth, Drizzle ORM, Cloudflare D1 |
+| Dispatch | Cloudflare Durable Objects and alarms |
+| Notifications | Service worker, Web Push, VAPID |
+| Testing | Vitest, Playwright, Chrome |
+
+## How dispatch works
+
+The [Worker](src/server/worker.ts) authenticates each request. One [Durable Object](src/server/terminal.ts) handles the subdivision’s dispatch decisions in sequence so simultaneous requests cannot claim the same driver. [Dispatch rules](src/dispatch.ts) determine who gets the next offer and which ride details each account can see.
+
+Alarms expire unanswered offers even when all browser tabs are closed. Online drivers check in every 20 seconds and become unavailable after 90 seconds without contact. Accepted trips survive a disconnect. WebSockets tell connected clients when to fetch an updated view.
+
+The pilot stores the village state in one D1 row. Before extended use, move completed trips into indexed history storage.
+
+## Testing
+
+```sh
+pnpm run typecheck
+pnpm run lint
+pnpm run test
+```
+
+**Isolated pilot simulation.** With Chrome installed, local keys and a current build, run the [simulation](tests/simulation.mjs) against a fresh local database.
+
+```sh
+node --experimental-strip-types tests/simulation.mjs
+```
+
+The simulation seeds 14 days of ride history for 15 homeowners, five drivers and one administrator. It runs mobile browser checks, then sends 15 concurrent requests through authenticated sessions and checks queue order, assignment and completion. Screenshots and logs stay under `.local`. The simulation leaves the running demo’s database untouched.
+
+**Running demo.** To exercise the current demo accounts, keep the Worker running, leave the accounts idle and set `SIKAD_DEMO_PASSWORD` in the test terminal. Run `pnpm run test:e2e` against localhost or pass the Wi-Fi relay URL as an argument. This test writes demo ride history and includes a 30-second timeout check.
