@@ -6,11 +6,11 @@ Start with a rehearsal using fictional addresses. The suggested field trial belo
 
 ## Rehearse one pickup
 
-Follow the [local setup and account list](verification.md#local-setup). Use separate browser profiles or devices for Ana, Jun, Ben and the administrator. Tabs in one profile share a login. Keep other drivers offline to make the order predictable.
+Follow the [local setup and account list](verification.md#local-setup). Use separate browser profiles or devices for Ana, Jun, Ben and the administrator. Tabs in one profile share a login. Start with no active rides and all drivers offline. Keep the driver screens awake so they stay in the queue.
 
 1. Have Jun tap **Sumali sa pila**, then Ben. Ana should see Jun ahead of Ben in **Pila**.
-2. As Ana, check **Sakayan** and leave **Babaan** set to **Main Gate**. Tap **Pasundo** once. Jun should see **May pasundo** with the pickup, destination and a countdown.
-3. Have Jun tap **Tanggapin**. Ask Ana to identify her driver and vehicle. Jun taps **Nandito na ako** at the pickup. Ana should see **Nandito na si Jun**.
+2. As Ana, check **Sakayan** and select **Main Gate** under **Babaan**. Tap **Pasundo** once. Jun should see **May pasundo** with the pickup, destination and a countdown. Ana should see **Tinatawag ang driver** with Jun’s details while he decides.
+3. Have Jun tap **Tanggapin**. Check that Ana sees **Paparating na si Jun**. Jun taps **Nandito na ako** at the pickup. Ana should see **Nandito na si Jun**.
 4. Jun taps **Simulan ang biyahe** when the passenger boards and **Tapusin ang biyahe** at drop-off. Check **Mga biyahe** on both devices. Ben should now be first in line.
 
 For each variation, start with no open rides and check the current queue order. Cancel or complete the test request before moving on.
@@ -19,14 +19,23 @@ For each variation, start with no open rides and check the current queue order. 
 | --- | --- |
 | Everyone is offline | Ana sees her waiting position. When a driver joins, the existing request reaches them without another tap. |
 | First driver taps **Pass muna** | The second driver receives the offer. The first stays online and moves to the back. |
+| The only online driver passes | Ana sees **Wala pang tumanggap** even though **Pila** lists an available driver. Have a second driver join. They should receive Ana’s original request. |
 | First driver ignores the offer | After 30 seconds the first driver is offline and the offer moves on. They can rejoin manually. |
 | First driver taps **May walk-in na pasahero** | New requests skip that driver. **Tapusin ang walk-in** returns them to the back. |
 | Ana notices an incorrect pickup before boarding | Use **Cancel pasundo**, edit **Sakayan**, then request again. Confirm the old offer disappears. |
-| A new homeowner signs up | The pending account cannot see the queue. The administrator verifies the account and approves it. |
+| A new homeowner signs up | The pending account cannot see the queue. Verify the account in **Terminal → For approval** and tap **Approve**. The homeowner should now see **Pasundo**. |
+
+## Manage pilot accounts
+
+A new participant selects **Create account**, chooses **Homeowner** or **Driver**, completes the form and taps **Request approval**. Check the name, email and pickup or trisikad number with the participant before approval. A vehicle number already assigned to an approved driver blocks approval or restoration, even if the capitalization differs.
+
+To pause or restore access, open **Terminal → Mga account** and confirm **Suspend** or **Restore**. Check active rides first. Suspension can cancel a pickup or release an unanswered offer. A trip underway must be completed or [recovered](#resolve-a-stuck-ride) first. A restored driver needs to rejoin **Pila**. See the [suspension rules](prd.md#pr-07-recovery-and-suspension).
 
 ## Test on actual phones
 
-Use the [Wi-Fi preview](verification.md#wi-fi-preview) for the basic flow on a trusted network with test data. Phone installation and Web Push need a compatible browser and a trusted HTTPS origin. Mark those checks **untested** if only HTTP is available. Never put real addresses in the local demo.
+Use the [Wi-Fi preview](verification.md#wi-fi-preview) for the basic flow on a trusted network with test data. Phone installation and Web Push need a compatible browser and a trusted HTTPS origin. The optional [temporary HTTPS preview](verification.md#temporary-https-preview) exposes the local demo through a public tunnel with a password gate. Use fictional data only. Mark installation and push **untested** if only HTTP is available.
+
+On HTTPS, open **Account → Alerts**, tap **Off**, allow notifications and check that the row changes to **On**. **Blocked** means the browser denied permission. For **Unavailable**, check the connection, origin and browser support. Repeat for each device. Record installation and actual delivery separately. An **On** label alone confirms neither.
 
 Test with the driver stationary and a second person watching **Pila**. Start each run with the driver online and first in line. Record the phone, browser, power-saving setting and whether the app is installed. Check the driver’s eligibility separately from whether an alert arrived.
 

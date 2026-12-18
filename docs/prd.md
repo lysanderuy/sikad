@@ -16,37 +16,47 @@ Sikad coordinates trisikad pickups within one subdivision. Homeowners request a 
 
 Registration offers homeowner and driver roles. A homeowner supplies name, email, password, block and lot, with optional phase. A driver supplies name, email, password and trisikad number. Passwords must contain 10–128 characters. New accounts await approval. Pending and suspended accounts cannot perform dispatch actions or see operational data. Administrators cannot change their own or another administrator's approval. Approval of a driver fails if an approved driver already has the same vehicle number, ignoring case.
 
-Verify that a pending user sees their own account state but no drivers, rides or history. An approved user can use the actions allowed for their role. A suspended user loses dispatch access. See [dispatch tests](../tests/dispatch.test.ts).
+Check that a new user can sign in and see **Pending** under **Account** while the administrator sees them under **For approval**. After approval, the role’s home screen becomes available. Suspension keeps the account visible to its owner as **Suspended**. The [simulation](../tests/simulation.mjs) exercises registration, approval, suspension and restoration.
 
 ## Pickup and dispatch
 
 ### PR-02 Request
 
-An approved homeowner taps **Pasundo** to request a ride from their saved pickup address. **Main Gate** is the default destination. **Iba pa** lets the homeowner enter another nonempty destination. Block and lot are required, while phase and landmark can be empty. The request captures the address at creation. The homeowner cannot change the address during an active ride.
+An approved homeowner can edit **Sakayan** from home or **Account** while they have no active request. Block and lot are required. Phase and landmark are optional. The homeowner can add a landmark after registration.
 
-Verify that a second active request and an address change during a ride are rejected. When no eligible driver is available, the ride remains waiting and its owner sees its place among waiting rides. Requests are considered in creation order. [Dispatch tests](../tests/dispatch.test.ts) cover these cases.
+**Babaan** starts at **Main Gate**. **Iba pa** accepts a destination of 1–64 characters after trimming spaces. The selection can carry over to the next ride while the screen stays open. **Pasundo** saves a copy of the pickup and destination. To correct either before boarding, cancel the request and submit a new one.
+
+Check that a second active request and an address change during a ride are rejected. If nobody qualifies, the ride stays in `waiting`. Its position counts only requests still in that stage, starting at 1. An offered ride leaves the waiting list. If released, it returns in order of its original request time. See the [dispatch tests](../tests/dispatch.test.ts).
 
 ### PR-03 Driver queue
 
-An approved driver explicitly goes online to enter the back of the queue. Eligible drivers are online, recently present, not handling a walk-in and without an active ride. For each waiting request in creation order, Sikad offers it to the eligible driver who has been in line longest. A driver who already passed on that request during this shift is skipped. A driver can mark a walk-in only while available and online. Ending the walk-in returns them to the back. Completing a ride also returns an online driver to the back.
+An approved driver joins the back of **Pila** with **Sumali sa pila**. Only online drivers with a current check-in, no walk-in and no active assignment have a numbered place. Sikad considers waiting requests oldest first. Each goes to the first available driver who has not already passed on that request this shift.
 
-Verify that a driver cannot receive simultaneous rides. A walk-in driver receives no offer until available again. With two waiting homeowners and a driver eligible for both, the earlier request gets the offer. See [dispatch tests](../tests/dispatch.test.ts) and the [pilot test](../tests/pilot.mjs).
+A driver can be available for one homeowner and ineligible for another. If Jun is the only driver and passes on Ana’s request, Ana sees **Wala pang tumanggap**. Jun can take Leo’s later request while Ana keeps her original place.
+
+An available driver can tap **May walk-in na pasahero** to pause offers. A walk-in changes availability without creating a ride or history entry. **Tapusin ang walk-in** returns the driver to the back. Completion or cancellation of an assigned pickup also sends an online driver to the back. A waiting request can reach them immediately.
+
+Check that a driver never has two active assignments and receives no offers during a walk-in. With two waiting homeowners and a driver eligible for both, the earlier request gets the offer. See the [dispatch tests](../tests/dispatch.test.ts) and [concurrent simulation](../tests/simulation.mjs).
 
 ### PR-04 Offer response
 
 An offer lasts 30 seconds. The assigned driver can accept before expiry or decline. Declining releases the request, moves that driver to the back, and skips them for that request until a fresh online shift. A timeout also releases the request and takes the driver offline. The next eligible driver is offered the ride, or it remains waiting if none qualifies.
 
-Verify that the server rejects an acceptance at or after expiry. A declined or timed-out request does not repeatedly cycle through the same driver. A driver who goes online again can be considered for active requests, including a previously missed one. Going offline or signing out during an offer releases it. Signing out after acceptance preserves the assignment. [Dispatch tests](../tests/dispatch.test.ts) cover expiry, rejoining and logout.
+The offer takes over the driver’s screen. **Tanggapin** and **Pass muna** are the two responses. Signing out or going offline from another session releases the offer. A driver must go offline and rejoin before they can receive a request they passed on.
+
+Check that an acceptance at or after expiry fails and that a returning driver can receive a previously missed offer. See the [dispatch tests](../tests/dispatch.test.ts) and [pilot test](../tests/pilot.mjs).
 
 ### PR-05 Presence and reconnect
 
-Online drivers check in every 20 seconds. After 90 seconds without contact they become offline, and any outstanding offer is released. The server schedules expiry even when browser tabs are closed. An accepted ride remains active through disconnection. The offer controls are disabled while disconnected. On reconnect the server checks the deadline and assignment again.
+Online drivers send a check-in every 20 seconds. After 90 seconds without a check-in, Sikad takes the driver offline, clears any walk-in and releases any unanswered offer. Reading the queue does not renew availability. Server alarms handle deadlines even when tabs are closed. The app disables offer controls when it detects a connection problem or the countdown expires.
 
-Verify that a stale driver is unavailable, while an accepted ride is not cancelled merely by disconnecting. A returning driver can explicitly rejoin the queue. See [dispatch tests](../tests/dispatch.test.ts) and [pilot test](../tests/pilot.mjs).
+From acceptance through the trip, the driver cannot use **Mag-offline**. Signing out or losing presence takes them offline but preserves the assignment. On return they can continue the ride. After finishing, an offline driver must rejoin **Pila** to receive new offers.
+
+Check the driver’s queue status and the active ride separately after reconnecting. The [dispatch tests](../tests/dispatch.test.ts) cover stale presence. The [simulation](../tests/simulation.mjs) checks the homeowner’s view after reconnecting.
 
 ### PR-06 Ride progress
 
-Only the assigned driver advances an offered ride. The homeowner sees the driver’s name and vehicle number after assignment. **Cancel pasundo** is available through arrival.
+Only the assigned driver can advance an offered ride. The homeowner sees the driver’s name and vehicle number as soon as the offer goes out. **Paparating na** confirms acceptance. **Cancel pasundo** is available through arrival.
 
 | Stage | Homeowner sees | Driver’s next action |
 | --- | --- | --- |
@@ -71,7 +81,16 @@ Verify that recovery is denied to non-admins and for completed or cancelled ride
 
 ### PR-08 Data visibility
 
-Approved users can see the approved driver list, including names, vehicle numbers, status and available queue position. The requesting homeowner and the currently assigned driver can see the pickup, including during the offer. After a pass or timeout, that driver loses access to the pickup in the current view. Administrators can see all user profiles, including addresses, active rides and history. History responses include the stage, request time, participant names and destination. The server retains the original pickup in storage but omits it from history responses.
+All approved accounts can see approved drivers’ names, vehicle numbers, status and available queue positions. The [server view](../src/dispatch.ts) limits other data by role.
+
+| Account | Active data | History |
+| --- | --- | --- |
+| Homeowner | Own request, including pickup and current driver if assigned | Own completed and cancelled requests, including cancellations without a driver |
+| Driver | Assigned pickup, homeowner and destination from the offer onward | Completed or cancelled rides where they remained assigned |
+| Administrator | All profiles, including addresses, and all active rides | All completed and cancelled rides |
+| Pending or suspended | Own profile and account status only | None |
+
+A pass or timeout removes that pickup from the previous driver’s view. **Mga biyahe** lists the most recently requested rides first, using request time. History responses include the ride ID, outcome, request time, participant names and destination. The original pickup stays in storage but is omitted from history responses.
 
 Verify that an unrelated user cannot retrieve another person's active pickup details or operate their ride. Pending and suspended users receive no operational lists. Location is not tracked. See [dispatch tests](../tests/dispatch.test.ts) and [pilot test](../tests/pilot.mjs).
 
@@ -79,7 +98,9 @@ Verify that an unrelated user cannot retrieve another person's active pickup det
 
 ### PR-09 Mobile use
 
-The interface supports phone-sized screens, live updates and in-app alerts. The primary flow must fit a 320 px viewport without horizontal scrolling. Offers take priority on the driver's screen. Installation and background notifications require HTTPS and a compatible browser, and notifications require permission. Sound requires an initial user interaction. Wi-Fi preview uses unencrypted HTTP and is intended for synthetic data on a trusted network.
+The primary flow must fit a 320 px viewport without horizontal scrolling. Live updates bring an offer to the front of the driver’s screen. After a tap or keypress enables audio, the app can chime for a driver’s new offer or a homeowner’s acceptance and arrival updates.
+
+**Account → Alerts** controls optional Web Push on that browser. Phone installation and background alerts need a compatible browser and trusted HTTPS. Push also needs permission. A subscription does not keep a driver in the queue. The HTTP Wi-Fi preview is for synthetic data on a trusted network.
 
 Verify that the pilot flow can be exercised at phone widths, including request, offer, arrival and completion. The [pilot test](../tests/pilot.mjs) checks phone widths and the live flow. Actual notification delivery is not established by that test.
 

@@ -13,13 +13,14 @@ In a large subdivision, reaching the main road to catch a jeepney or buy groceri
 | Feature | How it works |
 | --- | --- |
 | **Pasundo** | The homeowner’s saved pickup includes a block and lot, with optional phase and landmark details. The destination defaults to Main Gate and can be changed for each ride. |
-| **Pila** | Residents see available drivers and their turn order. When everyone is busy, each homeowner sees their position among waiting requests. |
+| **Pila** | Residents see driver status and turn order. If no driver is eligible for a pickup, the homeowner sees their place among waiting requests. |
 | **Walk-ins** | Drivers can take a passenger at the terminal, pause incoming offers and return to the back of the line after the trip. |
 | **Ride status** | The homeowner sees the driver’s name, trisikad number and arrival status. The pixel-art street scene changes as the ride progresses. |
+| **Alerts** | The app can chime for new offers, acceptance and arrival. On supported devices, users can also opt in to Web Push. |
 | **Ride history** | Homeowners and drivers can review their completed and cancelled trips under **Mga biyahe**. |
 | **Administration** | Administrators approve accounts, suspend or restore access and resolve stuck rides. |
 
-Sikad serves one subdivision. Drivers mark their own arrival. The app does not track GPS location or calculate an ETA. Passengers and drivers agree on fares and handle payment directly.
+The repository is configured for a local pilot in one subdivision. Drivers mark their own arrival. The app does not track GPS location or calculate an ETA. Passengers and drivers agree on fares and handle payment directly.
 
 ## Tech stack
 
@@ -66,10 +67,12 @@ sikad/
 
 The [Worker](src/server/worker.ts) serves the statically exported Next.js app and authenticates API requests. One [Durable Object](src/server/terminal.ts) processes dispatch actions in sequence for the subdivision and saves the resulting state in D1. This prevents simultaneous requests from claiming the same driver.
 
-The [dispatch rules](src/dispatch.ts) consider waiting requests in creation order. Each goes to the first eligible driver in the *pila*. A driver has 30 seconds to accept. Passing moves the driver to the back of the line. A timeout takes the driver offline. In either case, Sikad offers the request to the next eligible driver.
+The [dispatch rules](src/dispatch.ts) consider waiting requests in creation order. Each goes to the first eligible driver in the *pila*. A driver has 30 seconds to accept. Passing moves the driver to the back of the line and skips them for that pickup until they go offline and rejoin. A timeout takes the driver offline. In either case, the request keeps its original place when Sikad looks for another driver.
 
 Durable Object alarms handle deadlines even when browser tabs are closed. Online drivers check in every 20 seconds and become unavailable after 90 seconds without contact. An accepted ride stays assigned through a disconnect.
 
 WebSockets signal connected clients to fetch their latest view. Subscribed devices can receive alerts through Web Push. Each account receives only the ride details available to its role.
 
-[Product brief](docs/product-brief.md) · [Product requirements](docs/prd.md) · [Brand guidelines](docs/brand-guidelines.md) · [Architecture and API](docs/architecture.md)
+## Documentation
+
+Start with the [documentation index](docs/README.md) for the product brief, requirements and brand guide. The [architecture and API](docs/architecture.md) explain how dispatch works. For hands-on use, see [local setup and verification](docs/verification.md#local-setup) and the [pilot guide](docs/pilot-guide.md).

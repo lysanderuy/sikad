@@ -12,9 +12,9 @@ A driver at the terminal has the opposite problem. Someone nearby needs a ride, 
 
 Ana opens Sikad. Her block and lot are saved under **Sakayan**, and **Main Gate** is already selected under **Babaan**. She taps **Pasundo**.
 
-Jun is first in line. He has 30 seconds to accept. If he passes or misses the offer, Sikad tries the next eligible driver. When no one is available, Ana sees her place among waiting homeowners. She can cancel before the trip starts.
+Jun is first in line. He has 30 seconds to decide. Ana can already see his name and trisikad number. If he passes or misses the offer, Sikad tries the next eligible driver. If nobody can take her request, Ana sees her place among waiting homeowners. She can cancel before the trip starts.
 
-Once Jun accepts, Ana can wait indoors. She sees his name and vehicle number, then **Nandito na si Jun** when he marks arrival. He starts the trip when she boards. Finishing the trip puts him at the back of the queue if he’s still online.
+**Paparating na si Jun** tells Ana that Jun has accepted. She can wait indoors until he marks his arrival and she sees **Nandito na si Jun**. He starts the trip when she boards. Finishing the trip puts him at the back of the queue if he’s still online.
 
 A walk-in passenger can still hail Jun directly. He marks himself busy for the trip and rejoins the back of the queue when he finishes. An administrator approves accounts and can clear abandoned requests.
 
