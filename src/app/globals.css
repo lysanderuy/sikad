@@ -1,0 +1,141 @@
+@import 'tailwindcss';
+:root {
+  background: #faf9f5;
+  color: #223b31;
+  font:
+    16px/1.4 'DM Sans Variable',
+    sans-serif;
+}
+body {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #d89419;
+  outline-offset: 2px;
+}
+button:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+svg {
+  flex-shrink: 0;
+}
+.auth {
+  width: min(100%, 430px);
+  padding: clamp(20px, 6vh, 72px) 22px 48px;
+  margin: auto;
+}
+.wordmark {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -2px;
+  color: #285c43;
+  margin-bottom: 20px;
+}
+.wordmark svg {
+  width: 50px;
+  height: 50px;
+}
+.illustration {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.auth h1 {
+  font-weight: 730;
+  letter-spacing: -0.7px;
+  font-size: 24px;
+  margin: 24px 0 16px;
+}
+.auth form,
+.fields {
+  display: grid;
+  gap: 16px;
+}
+.auth label {
+  font-size: 14px;
+  font-weight: 650;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.auth input,
+.auth select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #bccbc1;
+  font-size: 16px;
+  background: white;
+  font-weight: 450;
+}
+.auth .fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.submit {
+  background: #285c43;
+  color: white;
+  min-height: 52px;
+  border-radius: 10px;
+  font-weight: 720;
+  margin-top: 6px;
+}
+.switch {
+  width: 100%;
+  min-height: 50px;
+  font-size: 15px;
+  color: #285c43;
+  font-weight: 650;
+  margin-top: 8px;
+}
+.toast {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #25372e;
+  color: white;
+  padding: 14px 20px;
+  border-radius: 10px;
+  max-width: 90%;
+  width: max-content;
+  z-index: 10;
+}
+.wait {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 80dvh;
+  padding: 24px;
+}
+.wait button {
+  padding: 14px 24px;
+}
+.alert {
+  font-size: 14px;
+  color: #953d28;
+}

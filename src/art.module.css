@@ -1,0 +1,37 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  overflow: hidden;
+  background: #a8d9df;
+  image-rendering: pixelated;
+}
+.moving {
+  animation: ride 2s steps(4, end) infinite alternate;
+}
+.arrived {
+  animation: settle 0.55s steps(3, end) both;
+}
+@keyframes ride {
+  from {
+    translate: -12px 0;
+  }
+  to {
+    translate: 18px 0;
+  }
+}
+@keyframes settle {
+  from {
+    translate: -20px 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moving,
+  .arrived {
+    animation: none;
+  }
+}
