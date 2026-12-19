@@ -4,9 +4,22 @@
 
 Design for someone checking the gate ride with one hand or deciding whether to take a pickup in 30 seconds. Give the current ride and the next action the clearest space. Let the neighborhood illustration carry the character of Sikad.
 
-| Request a pickup | Respond to an offer | Recognize arrival |
-| --- | --- | --- |
-| ![Ana’s pickup and Main Gate destination](screenshots/pickup.png) | ![Driver offer with countdown and response buttons](screenshots/offer.png) | ![Homeowner view after the driver marks arrival](screenshots/arrival.png) |
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="screenshots/pickup.png" alt="Homeowner choosing Main Gate with two drivers available"><br>
+      <em>Request a pickup</em>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="screenshots/offer.png" alt="Driver offer with a countdown and buttons to accept or pass"><br>
+      <em>Respond to an offer</em>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="screenshots/arrival.png" alt="Homeowner notified that Jun has arrived in trisikad 014"><br>
+      <em>Recognize arrival</em>
+    </td>
+  </tr>
+</table>
 
 ## Mark
 

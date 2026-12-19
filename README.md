@@ -2,9 +2,22 @@
 
 Sikad is a mobile-first web app for requesting trisikad rides in a Philippine subdivision. One tap on **Pasundo** requests a pickup at the homeowner’s saved block and lot. The offer goes to the next available driver in the *pila*, the local term for the queue.
 
-| Homeowner pickup | Driver offer | Driver arrival |
-| --- | --- | --- |
-| ![Homeowner choosing Main Gate with two drivers available](docs/screenshots/pickup.png) | ![Driver reviewing the pickup address and destination before accepting](docs/screenshots/offer.png) | ![Homeowner notified that Jun has arrived in trisikad 014](docs/screenshots/arrival.png) |
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/pickup.png" alt="Homeowner choosing Main Gate with two drivers available"><br>
+      <em>Homeowner pickup</em>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/offer.png" alt="Driver reviewing the pickup address and destination before accepting"><br>
+      <em>Driver offer</em>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <img src="docs/screenshots/arrival.png" alt="Homeowner notified that Jun has arrived in trisikad 014"><br>
+      <em>Driver arrival</em>
+    </td>
+  </tr>
+</table>
 
 ## Product overview
 
