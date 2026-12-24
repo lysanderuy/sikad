@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leaveShift, apply, enroll, initial, nextAlarm, tick, view } from '../src/dispatch'
+import { leaveShift, apply, enroll, events, initial, nextAlarm, tick, view } from './dispatch.rules'
 const address = { block: '1', lot: '2', phase: 'A', landmark: 'Gate' }
 function setup() {
   const s = initial()
@@ -109,4 +109,28 @@ it('returns to the first driver after a fresh shift during another offer and rel
   leaveShift(s, 'd', 30004)
   expect(view(s, 'd', 30004).online).toBe(false)
   expect(view(s, 'r', 30004).active?.stage).toBe('waiting')
+})
+it('marks only offers, acceptance, arrival and cancellation as urgent alerts', () => {
+  const s = setup()
+  const alerts = (run: () => void) => {
+    const before = structuredClone(s)
+    run()
+    return events(before, s).map(({ userId, urgent }) => [userId, urgent])
+  }
+  apply(s, 'd', { type: 'online', value: true }, 0)
+  expect(alerts(() => apply(s, 'r', { type: 'request', destination: 'market' }, 1))).toEqual([['d', true]])
+  const id = view(s, 'r', 1).active!.id
+  const step = (step: 'accept' | 'arrive' | 'start' | 'complete') =>
+    alerts(() => apply(s, 'd', { type: 'ride', id, step }, 2))
+  expect(step('accept')).toEqual([['r', true]])
+  expect(step('arrive')).toEqual([['r', true]])
+  expect(step('start')).toEqual([['r', false]])
+  expect(step('complete')).toEqual([['r', false]])
+  apply(s, 'r2', { type: 'request', destination: 'market' }, 3)
+  const next = view(s, 'r2', 3).active!.id
+  apply(s, 'd', { type: 'ride', id: next, step: 'accept' }, 4)
+  expect(alerts(() => apply(s, 'r2', { type: 'ride', id: next, step: 'cancel' }, 5))).toEqual([
+    ['r2', true],
+    ['d', true],
+  ])
 })

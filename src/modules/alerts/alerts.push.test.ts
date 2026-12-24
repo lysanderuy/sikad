@@ -1,7 +1,7 @@
 import { it, expect, vi } from 'vitest'
 import { createECDH, randomBytes } from 'node:crypto'
-import { notify, subscription } from '../src/server/push'
-import type { Bindings } from '../src/server/auth'
+import { notify } from './alerts.push'
+import { subscription } from './alerts.validator'
 
 it('builds an encrypted 30-second Web Push with a local VAPID key', async () => {
   const server = createECDH('prime256v1')
@@ -9,7 +9,7 @@ it('builds an encrypted 30-second Web Push with a local VAPID key', async () => 
   const env = {
     VAPID_PUBLIC: server.generateKeys().toString('base64url'),
     VAPID_PRIVATE: server.getPrivateKey().toString('base64url'),
-  } as Bindings
+  }
   const sub = subscription.parse({
     endpoint: 'https://fcm.googleapis.com/fcm/send/local-test',
     keys: {
@@ -28,7 +28,7 @@ it('builds an encrypted 30-second Web Push with a local VAPID key', async () => 
   })
   vi.stubGlobal('fetch', fake)
   try {
-    expect(await notify(env, sub, 'Sikad', 'May pasundo')).toBe(201)
+    expect(await notify(env, sub, { title: 'Sikad', body: 'May pasundo', urgent: true })).toBe(201)
     expect(fake).toHaveBeenCalledOnce()
   } finally {
     vi.unstubAllGlobals()
