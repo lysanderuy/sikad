@@ -26,7 +26,7 @@ An approved homeowner can edit **Sakayan** from home or **Account** while they h
 
 **Babaan** starts at **Main Gate**. **Iba pa** accepts a destination of 1–64 characters after trimming spaces. The selection can carry over to the next ride while the screen stays open. **Pasundo** saves a copy of the pickup and destination. To correct either before boarding, cancel the request and submit a new one.
 
-Check that a second active request and an address change during a ride are rejected. If nobody qualifies, the ride stays in `waiting`. Its position counts only requests still in that stage, starting at 1. An offered ride leaves the waiting list. If released, it returns in order of its original request time. See the [dispatch tests](../tests/dispatch.test.ts).
+Check that a second active request and an address change during a ride are rejected. If nobody qualifies, the ride stays in `waiting`. Its position counts only requests still in that stage, starting at 1. An offered ride leaves the waiting list. If released, it returns in order of its original request time. See the [dispatch tests](../src/modules/dispatch/dispatch.rules.test.ts).
 
 ### PR-03 Driver queue
 
@@ -36,7 +36,7 @@ A driver can be available for one homeowner and ineligible for another. If Jun i
 
 An available driver can tap **May walk-in na pasahero** to pause offers. A walk-in changes availability without creating a ride or history entry. **Tapusin ang walk-in** returns the driver to the back. Completion or cancellation of an assigned pickup also sends an online driver to the back. A waiting request can reach them immediately.
 
-Check that a driver never has two active assignments and receives no offers during a walk-in. With two waiting homeowners and a driver eligible for both, the earlier request gets the offer. See the [dispatch tests](../tests/dispatch.test.ts) and [concurrent simulation](../tests/simulation.mjs).
+Check that a driver never has two active assignments and receives no offers during a walk-in. With two waiting homeowners and a driver eligible for both, the earlier request gets the offer. See the [dispatch tests](../src/modules/dispatch/dispatch.rules.test.ts) and [concurrent simulation](../tests/simulation.mjs).
 
 ### PR-04 Offer response
 
@@ -44,7 +44,7 @@ An offer lasts 30 seconds. The assigned driver can accept before expiry or decli
 
 The offer takes over the driver’s screen. **Tanggapin** and **Pass muna** are the two responses. Signing out or going offline from another session releases the offer. A driver must go offline and rejoin before they can receive a request they passed on.
 
-Check that an acceptance at or after expiry fails and that a returning driver can receive a previously missed offer. See the [dispatch tests](../tests/dispatch.test.ts) and [pilot test](../tests/pilot.mjs).
+Check that an acceptance at or after expiry fails and that a returning driver can receive a previously missed offer. See the [dispatch tests](../src/modules/dispatch/dispatch.rules.test.ts) and [pilot test](../tests/pilot.mjs).
 
 ### PR-05 Presence and reconnect
 
@@ -52,7 +52,7 @@ Online drivers send a check-in every 20 seconds. After 90 seconds without a chec
 
 From acceptance through the trip, the driver cannot use **Mag-offline**. Signing out or losing presence takes them offline but preserves the assignment. On return they can continue the ride. After finishing, an offline driver must rejoin **Pila** to receive new offers.
 
-Check the driver’s queue status and the active ride separately after reconnecting. The [dispatch tests](../tests/dispatch.test.ts) cover stale presence. The [simulation](../tests/simulation.mjs) checks the homeowner’s view after reconnecting.
+Check the driver’s queue status and the active ride separately after reconnecting. The [dispatch tests](../src/modules/dispatch/dispatch.rules.test.ts) cover stale presence. The [simulation](../tests/simulation.mjs) checks the homeowner’s view after reconnecting.
 
 ### PR-06 Ride progress
 
@@ -69,7 +69,7 @@ Only the assigned driver can advance an offered ride. The homeowner sees the dri
 
 Jun is the example driver. A pass or timeout releases the offer on the same request. The homeowner keeps the original request time.
 
-Verify that only the assigned driver can advance a ride, and steps out of order are rejected. A homeowner cannot cancel another person's ride or cancel after the trip has started. Completed and cancelled rides appear in the relevant users' history. The [dispatch tests](../tests/dispatch.test.ts) and [pilot test](../tests/pilot.mjs) exercise ownership and progress.
+Verify that only the assigned driver can advance a ride, and steps out of order are rejected. A homeowner cannot cancel another person's ride or cancel after the trip has started. Completed and cancelled rides appear in the relevant users' history. The [dispatch tests](../src/modules/dispatch/dispatch.rules.test.ts) and [pilot test](../tests/pilot.mjs) exercise ownership and progress.
 
 ## Administration and privacy
 
@@ -77,11 +77,11 @@ Verify that only the assigned driver can advance a ride, and steps out of order 
 
 An administrator can cancel any active ride to recover a stuck request. Suspending a homeowner cancels their active pre-trip request. Suspending a driver with an outstanding offer releases it for reassignment. Suspending a driver on an accepted or arrived ride cancels that ride. Suspension during a ride in progress is rejected until the ride is completed or recovered. Restoration returns account access, subject to vehicle-number uniqueness.
 
-Verify that recovery is denied to non-admins and for completed or cancelled rides. A suspended driver is offline. A released offer can be reassigned, and cancelled rides no longer block participants. See [dispatch tests](../tests/dispatch.test.ts) and [pilot test](../tests/pilot.mjs).
+Verify that recovery is denied to non-admins and for completed or cancelled rides. A suspended driver is offline. A released offer can be reassigned, and cancelled rides no longer block participants. See [dispatch tests](../src/modules/dispatch/dispatch.rules.test.ts) and [pilot test](../tests/pilot.mjs).
 
 ### PR-08 Data visibility
 
-All approved accounts can see approved drivers’ names, vehicle numbers, status and available queue positions. The [server view](../src/dispatch.ts) limits other data by role.
+All approved accounts can see approved drivers’ names, vehicle numbers, status and available queue positions. The [server view](../src/modules/dispatch/dispatch.rules.ts) limits other data by role.
 
 | Account | Active data | History |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ All approved accounts can see approved drivers’ names, vehicle numbers, status
 
 A pass or timeout removes that pickup from the previous driver’s view. **Mga biyahe** lists the most recently requested rides first, using request time. History responses include the ride ID, outcome, request time, participant names and destination. The original pickup stays in storage but is omitted from history responses.
 
-Verify that an unrelated user cannot retrieve another person's active pickup details or operate their ride. Pending and suspended users receive no operational lists. Location is not tracked. See [dispatch tests](../tests/dispatch.test.ts) and [pilot test](../tests/pilot.mjs).
+Verify that an unrelated user cannot retrieve another person's active pickup details or operate their ride. Pending and suspended users receive no operational lists. Location is not tracked. See [dispatch tests](../src/modules/dispatch/dispatch.rules.test.ts) and [pilot test](../tests/pilot.mjs).
 
 ## Mobile experience and pilot checks
 

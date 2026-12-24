@@ -3,11 +3,19 @@ import { hashPassword } from 'better-auth/crypto'
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync, createWriteStream } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+  createWriteStream,
+} from 'node:fs'
 import { resolve } from 'node:path'
 import { createServer } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
-import { initial, enroll, apply } from '../src/dispatch.ts'
+import { initial, enroll, apply } from '../src/modules/dispatch/dispatch.rules.ts'
 
 const residents = [
   'Ana Reyes',
@@ -362,7 +370,23 @@ async function rush(browser, admin, ana, jun, ben) {
     await Promise.all(extra.map((ctx) => ctx.close()))
   }
 }
-assert(existsSync('out/index.html'), 'Build Sikad before running the simulation')
+const built = '.open-next/server-functions/default/handler.mjs'
+const sources = [
+  'package.json',
+  'pnpm-lock.yaml',
+  'next.config.ts',
+  'open-next.config.ts',
+  'postcss.config.mjs',
+  ...['src', 'public'].flatMap((folder) => [
+    folder,
+    ...readdirSync(folder, { recursive: true }).map((name) => resolve(folder, name)),
+  ]),
+].filter((name) => !name.endsWith('.test.ts'))
+assert(existsSync(built), 'Run pnpm run build:worker before the simulation')
+assert(
+  sources.every((name) => statSync(name).mtimeMs <= statSync(built).mtimeMs),
+  'The build is older than the source. Run pnpm run build:worker again',
+)
 console.log('QA results:', dir)
 await seed()
 const log = createWriteStream(resolve(dir, 'worker.log'))
