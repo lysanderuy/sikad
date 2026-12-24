@@ -66,13 +66,5 @@ export const actionSchema = z.discriminatedUnion('type', [
 ])
 export type Action = z.infer<typeof actionSchema>
 export type Enrollment = { role: Role; vehicle: string; address: Address; approved: boolean }
-export interface ApiProps {
-  view: View
-  act: (action: Action) => Promise<boolean>
-  busy: boolean
-  connected: boolean
-  signOut: () => void
-  notifications: 'unsupported' | 'off' | 'on' | 'denied'
-  toggleNotifications: () => void
-}
-export type SceneState = 'terminal' | 'waiting' | 'driving' | 'arrived' | 'riding' | 'empty'
+export const commandSchema = z.object({ action: actionSchema, key: z.string().regex(/^[a-f0-9]{32}$/) })
+export type Command = z.infer<typeof commandSchema>

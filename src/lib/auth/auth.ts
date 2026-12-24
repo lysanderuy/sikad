@@ -1,16 +1,9 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { drizzle } from 'drizzle-orm/d1'
-import * as schema from './schema'
-import type { Terminal } from './terminal'
-export interface Bindings {
-  DB: D1Database
-  TERMINAL: DurableObjectNamespace<Terminal>
-  AUTH_SECRET: string
-  VAPID_PUBLIC: string
-  VAPID_PRIVATE: string
-}
-export function auth(env: Bindings, origin: string) {
+import * as schema from '@/db/schema/auth'
+
+export function createAuth(env: CloudflareEnv, origin: string) {
   return betterAuth({
     appName: 'Sikad',
     baseURL: origin,

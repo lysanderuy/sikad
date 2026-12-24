@@ -1,24 +1,22 @@
 import { useState } from 'react'
-import { Scene, Sprite } from './art'
-import { request } from './network'
+import { Scene, Sprite } from '@/components/shared/art'
+import type { RegistrationInput } from '../accounts.validator'
+import { useAccounts } from '../use-accounts'
+
 export function Login({ done }: { done: () => void }) {
+  const { login, register: createAccount } = useAccounts()
   const [signup, register] = useState(false)
   const [driver, setDriver] = useState(false)
   const [error, fail] = useState('')
   const [pending, setPending] = useState(false)
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const values = Object.fromEntries(new FormData(e.currentTarget))
+    const fields = Object.fromEntries(new FormData(e.currentTarget))
     setPending(true)
     fail('')
     try {
-      await request(signup ? 'register' : 'login', {
-        vehicle: '',
-        block: '',
-        lot: '',
-        phase: '',
-        ...values,
-      })
+      const values = { vehicle: '', block: '', lot: '', phase: '', ...fields } as RegistrationInput
+      await (signup ? createAccount(values) : login(values))
       done()
     } catch (err) {
       fail((err as Error).message)

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import '@fontsource-variable/dm-sans/index.css'
 import './globals.css'
+import { AppProviders } from '@/providers/app-providers'
 export const metadata: Metadata = {
   title: 'Sikad',
   description: 'Pasundo sa bahay papuntang Main Gate.',
@@ -16,7 +17,9 @@ export const viewport: Viewport = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fil">
-      <body>{children}</body>
+      <body>
+        <AppProviders>{children}</AppProviders>
+      </body>
     </html>
   )
 }

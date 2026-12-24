@@ -1,5 +1,6 @@
-import type { SceneState } from './contract'
 import styles from './art.module.css'
+
+export type SceneState = 'terminal' | 'waiting' | 'driving' | 'arrived' | 'riding' | 'empty'
 
 const colors = ['#e6a93f', '#61a7a0', '#db805f', '#789c63']
 function hash(s: string) {
@@ -101,7 +102,7 @@ export function Sprite({
   seed = '',
   size = 64,
 }: {
-  kind: 'driver' | 'homeowner' | 'vehicle' | 'house' | 'gate' | 'admin'
+  kind: 'driver' | 'homeowner' | 'vehicle' | 'admin'
   seed?: string
   size?: number
 }) {
@@ -112,14 +113,6 @@ export function Sprite({
       {kind === 'vehicle' ? (
         <g transform="translate(1 13)">
           <Tuk color={color} />
-        </g>
-      ) : kind === 'house' ? (
-        <g transform="translate(6 8)">
-          <House />
-        </g>
-      ) : kind === 'gate' ? (
-        <g transform="translate(6 8)">
-          <Gate />
         </g>
       ) : (
         <g transform="translate(11 6) scale(1.42)">

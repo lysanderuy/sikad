@@ -1,4 +1,4 @@
-import type { Action, Enrollment, Identity, Profile, Ride, View, Driver } from './contract'
+import type { Action, Enrollment, Identity, Profile, Ride, View, Driver } from './dispatch.contract'
 
 type Presence = { online: boolean; walkIn: boolean; heartbeat: number; queuedAt: number }
 type Entry = { ride: Ride; skipped: string[] }
@@ -312,8 +312,9 @@ export function nextAlarm(s: State, now: number): number | null {
   ]
   return times.length ? Math.max(now, Math.min(...times)) : null
 }
-export function events(before: State, after: State): { userId: string; title: string; body: string }[] {
-  const out: { userId: string; title: string; body: string }[] = []
+type RideAlert = { userId: string; title: string; body: string; urgent: boolean }
+export function events(before: State, after: State): RideAlert[] {
+  const out: RideAlert[] = []
   for (const e of after.rides) {
     const previous = before.rides.find((x) => x.ride.id === e.ride.id)?.ride
     const r = e.ride
@@ -326,6 +327,7 @@ export function events(before: State, after: State): { userId: string; title: st
         userId: r.driverId,
         title: 'May pasundo',
         body: 'Buksan ang Sikad para tumanggap.',
+        urgent: true,
       })
     if (
       approved(after, r.residentId) &&
@@ -345,6 +347,7 @@ export function events(before: State, after: State): { userId: string; title: st
             cancelled: 'Kinansela ang pasundo.',
           } as Record<string, string>
         )[r.stage],
+        urgent: ['accepted', 'arrived', 'cancelled'].includes(r.stage),
       })
     if (
       r.stage === 'cancelled' &&
@@ -353,7 +356,7 @@ export function events(before: State, after: State): { userId: string; title: st
       r.driverId &&
       approved(after, r.driverId)
     )
-      out.push({ userId: r.driverId, title: 'Sikad', body: 'Kinansela ang pasundo.' })
+      out.push({ userId: r.driverId, title: 'Sikad', body: 'Kinansela ang pasundo.', urgent: true })
   }
   return out
 }

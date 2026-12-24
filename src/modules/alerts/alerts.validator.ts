@@ -1,8 +1,6 @@
-import { buildPushPayload } from '@block65/webcrypto-web-push'
 import { z } from 'zod'
-import type { Bindings } from './auth'
 
-export const endpoint = z
+const endpoint = z
   .string()
   .max(2048)
   .url()
@@ -29,16 +27,5 @@ export const subscription = z.object({
   }),
 })
 export type Subscription = z.infer<typeof subscription>
-export async function notify(env: Bindings, sub: Subscription, title: string, body: string) {
-  const payload = await buildPushPayload(
-    { data: JSON.stringify({ title, body }), options: { ttl: 30 } },
-    { ...sub, expirationTime: null },
-    { subject: 'mailto:pilot@sikad.test', publicKey: env.VAPID_PUBLIC, privateKey: env.VAPID_PRIVATE },
-  )
-  const res = await fetch(sub.endpoint, {
-    ...payload,
-    redirect: 'error',
-    signal: AbortSignal.timeout(6000),
-  })
-  return res.status
-}
+export const subscriptionUpdate = z.union([subscription, z.object({ remove: endpoint })])
+export type SubscriptionUpdate = z.infer<typeof subscriptionUpdate>

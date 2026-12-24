@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
-import type { Bindings } from './auth'
+import { alertsService } from '@/modules/alerts/alerts.service'
+import type { Action, Enrollment, Identity } from './dispatch.contract'
 import {
   initial,
   leaveShift,
@@ -10,12 +11,10 @@ import {
   enroll,
   nextAlarm,
   type State,
-} from '../dispatch'
-import type { Action, Enrollment, Identity } from '../contract'
-import { notify, type Subscription } from './push'
+} from './dispatch.rules'
 
 type Snapshot = State & { receipts?: string[] }
-export class Terminal extends DurableObject<Bindings> {
+export class Terminal extends DurableObject<CloudflareEnv> {
   private async load() {
     const db = this.env.DB
     const raw = await db.prepare('SELECT data FROM terminal WHERE id=1').first<string>('data')
@@ -30,21 +29,6 @@ export class Terminal extends DurableObject<Bindings> {
         enroll(state, user, JSON.parse(enrollment) as Enrollment)
     }
     return { state, raw }
-  }
-  private async sendPush(userId: string, title: string, body: string) {
-    const rows = await this.env.DB.prepare('SELECT data FROM subscriptions WHERE user_id=?')
-      .bind(userId)
-      .all<{ data: string }>()
-    await Promise.allSettled(
-      rows.results.map(async (row) => {
-        const sub: Subscription = JSON.parse(row.data)
-        const status = await notify(this.env, sub, title, body)
-        if (status === 404 || status === 410)
-          await this.env.DB.prepare('DELETE FROM subscriptions WHERE endpoint=? AND user_id=?')
-            .bind(sub.endpoint, userId)
-            .run()
-      }),
-    )
   }
   private async update(userId?: string, action?: Action, key?: string, logout = false) {
     return this.ctx.blockConcurrencyWhile(async () => {
@@ -87,8 +71,8 @@ export class Terminal extends DurableObject<Bindings> {
             }
           }
         }
-        for (const item of events(before, state))
-          this.ctx.waitUntil(this.sendPush(item.userId, item.title, item.body))
+        for (const { userId, ...alert } of events(before, state))
+          this.ctx.waitUntil(alertsService.send(this.env, userId, alert))
       }
       if (!userId) return new Response(null, { status: 204 })
       if (!state.users.some((u) => u.id === userId))
