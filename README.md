@@ -40,8 +40,9 @@ The repository is configured for a local pilot in one subdivision. Drivers mark 
 | Layer | Technology |
 | --- | --- |
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS, CSS Modules |
+| Hosting | Cloudflare Workers, OpenNext |
 | Client data | TanStack Query, Hono client |
-| API | Cloudflare Workers, Hono, Zod |
+| API | Hono, Zod |
 | Authentication | Better Auth |
 | Storage | Cloudflare D1, Drizzle ORM |
 | Dispatch | Cloudflare Durable Objects and alarms |
@@ -54,33 +55,29 @@ The repository is configured for a local pilot in one subdivision. Drivers mark 
 sikad/
 ├── src/
 │   ├── app/              Next.js layout, page and global styles
-│   ├── server/
-│   │   ├── worker.ts     Worker entry point and API routes
-│   │   ├── terminal.ts   Durable Object, alarms and WebSocket connections
-│   │   ├── auth.ts       Authentication and sessions
-│   │   ├── accounts.ts   Account registration and push subscriptions
-│   │   ├── schema.ts     Authentication tables
-│   │   └── push.ts       Web Push delivery
-│   ├── contract.ts       Shared types and action validation
-│   ├── dispatch.ts       Queue order, ride transitions and role-specific views
-│   ├── network.ts        API client
-│   ├── alerts.ts         Browser notifications and sound
-│   ├── login.tsx         Sign-in and registration
-│   ├── screens.tsx       Homeowner, driver and administrator screens
-│   └── art.tsx           Pixel-art scenes and sprites
-├── migrations/           D1 migrations
+│   ├── modules/
+│   │   ├── accounts/     Sign-in, registration and sign-out
+│   │   ├── alerts/       Web Push, browser notifications and sound
+│   │   └── dispatch/     Queue rules, Durable Object, live updates and ride screens
+│   ├── components/       App shell, pixel-art scenes and sprites
+│   ├── providers/        App-wide React providers
+│   ├── lib/              Authentication, API middleware and errors
+│   ├── db/               Authentication tables and D1 migrations
+│   ├── api.ts            Hono app that mounts the module routes
+│   ├── worker.ts         Worker entry point for the API and OpenNext
+│   └── worker.dev.ts     API Worker for local development
 ├── public/               App icons, manifest and service worker
 ├── scripts/              Local setup, seed data and preview tools
-├── tests/                Dispatch, push and browser checks
+├── tests/                Browser checks
 ├── docs/                 Product, design and technical documentation
 └── wrangler.jsonc        Worker configuration and Cloudflare bindings
 ```
 
 ## Dispatch architecture
 
-The [Worker](src/server/worker.ts) serves the statically exported Next.js app and authenticates API requests. One [Durable Object](src/server/terminal.ts) processes dispatch actions in sequence for the subdivision and saves the resulting state in D1. This prevents simultaneous requests from claiming the same driver.
+The [Worker](src/worker.ts) runs Next.js through OpenNext, with a Hono API that authenticates each request. One [Durable Object](src/modules/dispatch/dispatch.terminal.ts) processes dispatch actions in sequence for the subdivision and saves the resulting state in D1. This prevents simultaneous requests from claiming the same driver.
 
-The [dispatch rules](src/dispatch.ts) consider waiting requests in creation order. Each goes to the first eligible driver in the *pila*. A driver has 30 seconds to accept. Passing moves the driver to the back of the line and skips them for that pickup until they go offline and rejoin. A timeout takes the driver offline. In either case, the request keeps its original place when Sikad looks for another driver.
+The [dispatch rules](src/modules/dispatch/dispatch.rules.ts) consider waiting requests in creation order. Each goes to the first eligible driver in the *pila*. A driver has 30 seconds to accept. Passing moves the driver to the back of the line and skips them for that pickup until they go offline and rejoin. A timeout takes the driver offline. In either case, the request keeps its original place when Sikad looks for another driver.
 
 Durable Object alarms handle deadlines even when browser tabs are closed. Online drivers check in every 20 seconds and become unavailable after 90 seconds without contact. An accepted ride stays assigned through a disconnect.
 

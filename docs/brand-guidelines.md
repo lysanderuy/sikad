@@ -27,7 +27,7 @@ The current in-app wordmark pairs a small pixel-art vehicle with the name “Sik
 
 ## Color and type
 
-Use the values in the [screen styles](../src/screens.module.css) and [global styles](../src/app/globals.css) when extending a screen.
+Use the values in the [screen styles](../src/modules/dispatch/components/screens.module.css) and [global styles](../src/app/globals.css) when extending a screen.
 
 | Use | Current color |
 | --- | --- |
@@ -50,8 +50,8 @@ The [pickup screen](screenshots/pickup.png) shows the core rhythm. A compact hea
 
 | Screen | Current dimensions |
 | --- | --- |
-| [Sign-in and registration](../src/login.tsx) | Up to 430 px wide with 22 px side padding. The submit button is at least 52 px tall. |
-| [Signed-in screens](../src/screens.tsx) | Main area up to 680 px wide with 20 px side padding. The header is at least 68 px tall. Primary and secondary buttons are at least 56 px tall with 10 px corners. Destination chips are at least 44 px tall. |
+| [Sign-in and registration](../src/modules/accounts/components/login.tsx) | Up to 430 px wide with 22 px side padding. The submit button is at least 52 px tall. |
+| [Signed-in screens](../src/modules/dispatch/components/dispatch-screens.tsx) | Main area up to 680 px wide with 20 px side padding. The header is at least 68 px tall. Primary and secondary buttons are at least 56 px tall with 10 px corners. Destination chips are at least 44 px tall. |
 | **Edit sakayan** | A bottom sheet on phones, centered from 700 px viewport width. It scrolls within 90% of the viewport height and is at most 520 px wide. |
 
 Spacing commonly uses 8, 12, 16 and 20 px gaps. Keep the main action wide and easy to reach, preserve safe-area space at the bottom of sheets, and use clear text labels alongside icons. Put secondary actions below the primary action and keep destructive choices visually distinct. Avoid unnecessary cards, shadows and ornamental controls.
@@ -60,7 +60,7 @@ An incoming offer brings the driver back to the home screen. **Account** is disa
 
 ## Illustration and motion
 
-The [scene and sprites](../src/art.tsx) use crisp-edged SVG shapes on a 360 × 120 scene grid and a 56 × 56 sprite grid. The scene is a 3:1 pixel-art strip with a neighborhood, road, people and vehicles. Use flat blocks, stepped silhouettes, warm houses and greenery against a blue sky. Sprites use a small palette with dark outlines and muted yellow, teal, coral and green accents. Align new details to the grid and keep pixel edges sharp. The interface uses simple line icons for navigation and details alongside pixel sprites for people and vehicles.
+The [scene and sprites](../src/components/shared/art.tsx) use crisp-edged SVG shapes on a 360 × 120 scene grid and a 56 × 56 sprite grid. The scene is a 3:1 pixel-art strip with a neighborhood, road, people and vehicles. Use flat blocks, stepped silhouettes, warm houses and greenery against a blue sky. Sprites use a small palette with dark outlines and muted yellow, teal, coral and green accents. Align new details to the grid and keep pixel edges sharp. The interface uses simple line icons for navigation and details alongside pixel sprites for people and vehicles.
 
 | Ride context | Scene |
 | --- | --- |
@@ -69,7 +69,7 @@ The [scene and sprites](../src/art.tsx) use crisp-edged SVG shapes on a 360 × 1
 | Driver approaching or trip underway | Show one moving vehicle. Its position conveys no distance or ETA. |
 | Driver has arrived | Settle the vehicle beside the pickup. |
 
-Sign-in uses an illustrative scene before live queue data is available. The [motion styles](../src/art.module.css) give moving vehicles a two-second stepped side-to-side animation. Arrival settles in three steps over 0.55 seconds. Reduced-motion preferences disable both. Keep future motion similarly brief and purposeful, and make every status understandable without animation.
+Sign-in uses an illustrative scene before live queue data is available. The [motion styles](../src/components/shared/art.module.css) give moving vehicles a two-second stepped side-to-side animation. Arrival settles in three steps over 0.55 seconds. Reduced-motion preferences disable both. Keep future motion similarly brief and purposeful, and make every status understandable without animation.
 
 ## Voice
 
