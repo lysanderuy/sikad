@@ -129,6 +129,7 @@ Both `GET /view` and successful `POST /act` return a [View](../src/modules/dispa
 | `400` | Invalid payload, unsupported push endpoint or invalid WebSocket upgrade |
 | `401` | Failed sign-in or missing session on a protected route |
 | `403` | Disallowed host, origin or content type, or incomplete account enrollment |
+| `404` | Unknown path under `/api` |
 | `409` | Dispatch rejected the action, email already registered, or account created but automatic sign-in failed. Read the `error` message and refresh the view for stale assignments. |
 | `413` | Request exceeds the body limit |
 | `429` | Login or registration limit reached |

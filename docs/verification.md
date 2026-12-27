@@ -6,9 +6,9 @@
 
 On 24 December 2026, every check below passed on Windows with Node.js 22.22.1, pnpm 10.28.1, Next.js 16.5.3 and OpenNext 1.21.2. All runs used synthetic accounts.
 
-The same day, this build ran beside `f303608`, the last version served as a static export, with identical data. In 44 screen states, screenshots at 320, 390 and 1280 CSS pixels matched, as did page markup apart from generated class names. API responses matched with two exceptions. `/api` URLs with a trailing slash now redirect, and an unknown signed-in route sends a longer `Cache-Control` value.
+The same day, this build ran beside `f303608`, the last version served as a static export, with identical data. In 44 screen states, screenshots at 320, 390 and 1280 CSS pixels matched, as did page markup apart from generated class names. API responses matched except for a longer `Cache-Control` value on unknown signed-in routes and a redirect on `/api` URLs with a trailing slash. The API routing change below removed that redirect.
 
-API routing, driver heartbeats, alerts and sign-out changed later that day. TypeScript, ESLint, Vitest, the Worker build and the full [isolated simulation](#isolated-simulation) passed again afterwards, on the code in `ff88fc1`. The built Worker also rejected oversized requests with `413`. The screenshot comparison, `pnpm run dev` and the preview relay were not repeated, and `/api` URLs with a trailing slash no longer redirect.
+API routing, driver heartbeats, alerts and sign-out changed later that day. TypeScript, ESLint, Vitest, the Worker build and the full [isolated simulation](#isolated-simulation) passed again afterwards, on the code in `ff88fc1`. The built Worker also rejected oversized requests with `413`. The screenshot comparison, `pnpm run dev` and the preview relay were not repeated.
 
 | Check | Recorded result |
 | --- | --- |
@@ -117,4 +117,4 @@ Each [OpenNext adapter](https://www.npmjs.com/package/@opennextjs/cloudflare) re
 
 ## Still unverified
 
-The app has not run on Cloudflare’s network. Physical handset delivery, installation, screen locking, battery restrictions, real mobile network changes, address clarity and queue fairness need field checks. The local simulation cannot establish service capacity, pickup times or reliability for a live subdivision.
+The app has not run on Cloudflare’s network. No test covers a sign-out that fails partway or whether a phone alerts again when a new notification replaces an earlier one. Physical handset delivery, installation, screen locking, battery restrictions, real mobile network changes, address clarity and queue fairness need field checks. The local simulation cannot establish service capacity, pickup times or reliability for a live subdivision.

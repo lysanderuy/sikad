@@ -45,6 +45,7 @@ Test with the driver stationary and a second person watching **Pila**. Start eac
 | Notifications allowed, screen freshly locked | Request promptly. Record whether an offer was assigned, whether the phone alerted and whether opening it left time to accept. |
 | Screen locked for over 90 seconds, then repeat with the app closed | Check the queue **before** requesting. If the phone stopped checking in, the driver goes offline and receives no new offer. Reopen, rejoin if needed and retry. |
 | Homeowner app in the background | Have a driver accept and mark arrival. Compare alerts with the state shown when the homeowner returns. |
+| An earlier Sikad notification is still showing | Keep the homeowner app in the background. Have the driver accept, then mark arrival. Record whether the phone alerts again. Starting and finishing the trip should replace the notification silently. |
 | Connection lost after acceptance | Reconnect and verify both people see the same assignment. Test Wi-Fi to mobile data only on an approved address reachable from both networks. |
 
 A notification can outlive an offer. Open Sikad and check the current assignment before setting out. If locked phones routinely miss work, agree on a foreground-only procedure that drivers can use while parked, or pause the pilot.
